@@ -23,6 +23,13 @@ X11_MOUNT := $(if $(wildcard /tmp/.X11-unix),-v /tmp/.X11-unix:/tmp/.X11-unix,)
 HOST_XAUTH  := $(if $(XAUTHORITY),$(XAUTHORITY),$(HOME)/.Xauthority)
 XAUTH_MOUNT := $(if $(wildcard $(HOST_XAUTH)),-v $(HOST_XAUTH):/tmp/.Xauthority:ro -e XAUTHORITY=/tmp/.Xauthority,)
 
+# RTL-only copy of the file list (testbenches removed)
+RTL_LIST = $(RTL_DIR)/$(FILE).f
+
+HIER_FLAG = $(if $(FLAT),,--keep-hierarchy)
+SHOW_SEL  = $(if $(MOD),$(MOD)*,$(FILE))
+OUT       = $(RTL_DIR)/$(if $(MOD),$(MOD),$(FILE))
+
 ifneq ($(IS_WSLG),)
 # ---- WSL2 ----
 GUI_ENV   := -e WAYLAND_DISPLAY=$(WAYLAND_DISPLAY) \
@@ -89,13 +96,16 @@ wave:
 	./$(BUILD_DIR)/V$(FILE)_tb
 	gtkwave waveform.vcd
 
-# Generate the RTL schematic with Yosys + Graphviz.
-# Outputs: rtl/$(FILE).dot (opened in xdot) and rtl/$(FILE).svg
+
+# make rtl FILE=cpu                  -> top level, submodules shown as blocks
+# make rtl FILE=cpu MOD=processor    -> inside one submodule
+# make rtl FILE=cpu FLAT=1           -> everything flattened into one diagram
 rtl:
 	mkdir -p $(RTL_DIR)
-	yosys -m slang -p "read_slang src/$(FILE).sv; hierarchy -top $(FILE); proc; opt; show -format dot -viewer none -prefix $(RTL_DIR)/$(FILE)"
-	dot -Tsvg $(RTL_DIR)/$(FILE).dot -o $(RTL_DIR)/$(FILE).svg
-	xdot $(RTL_DIR)/$(FILE).dot
+	grep -vE '(_tb\.s?v|(^|/)$(TB_DIR)/)' linkers/$(FILE).f > $(RTL_LIST)
+	yosys -m slang -p "read_slang $(HIER_FLAG) --top $(FILE) -f $(RTL_LIST); hierarchy -top $(FILE); proc; opt; show -format dot -viewer none -prefix $(OUT) $(SHOW_SEL)"
+	dot -Tsvg $(OUT).dot -o $(OUT).svg
+	xdot $(OUT).dot
 
 clean:
 	rm -rf $(BUILD_DIR) $(RTL_DIR) waveform.vcd
@@ -103,6 +113,6 @@ clean:
 
 # Lint and syntax-check only the RTL module (no testbench required)
 comp:
-	$(SIM) --lint-only -Wall -Wno-fatal \
-		--top-module $(FILE) \
-		$(SRC_DIR)/$(FILE).sv
+	mkdir -p $(RTL_DIR)
+	grep -vE '(_tb\.s?v|(^|/)$(TB_DIR)/)' linkers/$(FILE).f > $(RTL_LIST)
+	$(SIM) --lint-only -Wall -Wno-fatal --top-module $(FILE) -f $(RTL_LIST)
