@@ -1,10 +1,16 @@
-.section .text
-.globl _start
+# RV32I ImmGen Test Program
 
-_start:
-    addi x1, x0, 10
-    addi x2, x0, 20
-    add  x3, x1, x2
+# I-type
+addi x1, x0, 10
 
-end:
-    jal x0, end
+# S-type
+sw   x1, 16(x2)
+
+# B-type
+beq  x1, x2, 8
+
+# U-type
+lui  x3, 0x12345
+
+# J-type
+jal  x4, 16
