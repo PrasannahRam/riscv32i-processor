@@ -2,12 +2,16 @@ module cpu_tb;
     timeunit 10ns/1ps;
     logic clk=0, rstn=1;
 
-    logic [31:0] immediate_test;
+    logic [31:0] w_data_test;
+    logic [31:0] instruction_test;
+    logic [5:0] alu_op_test;
 
     cpu dut (
         .clk(clk),
         .rstn(rstn),
-        .immediate_test(immediate_test)
+        .w_data_test(w_data_test),
+        .instruction_test(instruction_test),
+        .alu_op_test(alu_op_test)
     );
 
     localparam CLOCK_PERIOD = 10;
@@ -25,9 +29,11 @@ module cpu_tb;
         #1 rstn <= 1;
 
 
-        repeat(6) begin
-            #1;
-            $display("PC: %d, Immediate: %d", dut.pc_out, dut.immediate_test);
+        repeat(15) begin
+            #3;
+            // $display("Instruction: %h", dut.instruction_test);
+            $display("ALU Op: %h", dut.alu_op_test);
+            $display("PC: %d, W_DATA: %d", dut.pc_out, $signed(dut.w_data_test));
             @(posedge clk);
         end
 

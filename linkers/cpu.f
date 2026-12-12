@@ -5,3 +5,5 @@ src/processor.sv
 src/immgen.sv
 src/pc.sv
 tb/cpu_tb.sv
+src/alu.sv
+src/decoder.sv
