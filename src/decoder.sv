@@ -1,0 +1,54 @@
+module decoder (
+    input  logic [31:0] instruction,
+
+    output logic        pcSrc,
+    output logic        sel_w_data,
+    output logic        reg_write,
+    output logic        sel_alu_a,
+    output logic        sel_alu_b,
+    output logic [5:0]  sel_alu_op,
+    output logic        mem_to_reg_ctrl
+);
+
+    logic [6:0] opcode;
+    logic [2:0] funct3;
+    assign opcode = instruction[6:0];
+    assign funct3 = instruction[14:12];
+
+    always_comb begin
+        // Default values for all outputs (prevents latches)
+        pcSrc           = 1'b0;
+        sel_w_data      = 1'b0;
+        reg_write       = 1'b0;
+        sel_alu_a       = 1'b0;
+        sel_alu_b       = 1'b0;
+        sel_alu_op      = 6'b000000;
+        mem_to_reg_ctrl = 1'b0;
+
+        case (opcode)
+            7'b0110011: begin // R-type ALU
+                reg_write  = 1'b1;
+                sel_alu_a  = 1'b0; // rs1
+                sel_alu_b  = 1'b0; // rs2
+                sel_alu_op = {2'b00, instruction[30], funct3};
+                sel_w_data  = 1'b1;
+
+            end
+
+            7'b0010011: begin // I-type ALU
+                reg_write  = 1'b1;
+                sel_alu_a  = 1'b0; // rs1
+                sel_alu_b  = 1'b1; // immediate
+                // Pass bit 30 only for right shifts (srli vs srai)
+                sel_alu_op = {2'b00, (funct3 == 3'b101) ? instruction[30] : 1'b0, funct3};
+                sel_w_data  = 1'b1;
+            end
+
+            default: begin
+                sel_alu_op = 6'b111111; // Default to ADD operation
+                // Keep safe defaults
+            end
+        endcase
+    end
+
+endmodule
