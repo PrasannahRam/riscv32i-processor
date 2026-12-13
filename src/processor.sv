@@ -7,8 +7,8 @@ module processor (
 
     // Testing ports
     // output logic [31:0] immediate_test
-    output logic [31:0] w_data_test,
-    output logic [31:0] alu_op_test
+    output logic [31:0] tester_1,
+    output logic [31:0] tester_2
 
 );
 
@@ -18,6 +18,7 @@ module processor (
     logic [31:0] pc_in;
     logic [31:0] mem_to_reg_data;
     logic [31:0] mem_out;
+    logic [31:0] pc_in_a, pc_in_b;
 
     // Control signals
     logic pcSrc;
@@ -27,6 +28,8 @@ module processor (
     logic sel_alu_b;
     logic mem_to_reg_ctrl;
     logic [5:0] sel_alu_op;
+    logic branch;
+    logic jump;
 
     // ALU signals
     logic [31:0] alu_src_a, alu_src_b;
@@ -77,13 +80,10 @@ module processor (
         .sel_alu_a(sel_alu_a),
         .sel_alu_b(sel_alu_b),
         .mem_to_reg_ctrl(mem_to_reg_ctrl),
-        .sel_alu_op(sel_alu_op)
+        .sel_alu_op(sel_alu_op),
+        .branch(branch),
+        .jump(jump)
     );
-
-    //temp
-    always_comb begin
-        pc_in = pc_out + 4; // Simple increment for testing
-    end
 
     // ALU SRC 1
     assign alu_src_a = sel_alu_a ? pc_out : r_data1;
@@ -95,10 +95,15 @@ module processor (
     assign mem_to_reg_data = mem_to_reg_ctrl ? mem_out : alu_result;
 
     // W_DATA MUX
-    assign w_data = sel_w_data ? mem_to_reg_data : r_data2;
+    assign w_data = sel_w_data ? mem_to_reg_data : pc_out + 32'd4;
+
+    //BRANCH & JUMP
+    assign pc_in_a = pcSrc ? r_data1: pc_out;
+    assign pc_in_b = ((branch && alu_result[31]) || jump ) ? immediate : 32'd4;
+    assign pc_in = pc_in_a + pc_in_b;
 
     // Test
-    assign w_data_test = w_data; // For testing, output the immediate value
-    assign alu_op_test = sel_alu_op;
+    assign tester_1 = w_data; // For testing, output the immediate value
+    assign tester_2[0] = alu_result[31]; // For testing, output the ALU result
 
 endmodule

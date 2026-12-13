@@ -7,7 +7,9 @@ module decoder (
     output logic        sel_alu_a,
     output logic        sel_alu_b,
     output logic [5:0]  sel_alu_op,
-    output logic        mem_to_reg_ctrl
+    output logic        mem_to_reg_ctrl,
+    output logic        branch,
+    output logic        jump
 );
 
     logic [6:0] opcode;
@@ -24,6 +26,8 @@ module decoder (
         sel_alu_b       = 1'b0;
         sel_alu_op      = 6'b000000;
         mem_to_reg_ctrl = 1'b0;
+        branch          = 1'b0;
+        jump            = 1'b0;
 
         case (opcode)
             7'b0110011: begin // R-type ALU
@@ -42,6 +46,19 @@ module decoder (
                 // Pass bit 30 only for right shifts (srli vs srai)
                 sel_alu_op = {2'b00, (funct3 == 3'b101) ? instruction[30] : 1'b0, funct3};
                 sel_w_data  = 1'b1;
+            end
+
+            7'b1101111: begin // JAL
+                reg_write  = 1'b1;
+                sel_w_data  = 1'b0; // Write PC+4 to rd
+                jump        = 1'b1;
+            end
+
+            7'b1100111: begin // JALR
+                reg_write  = 1'b1;
+                sel_w_data  = 1'b0; // Write PC+4 to rd
+                jump        = 1'b1;
+                pcSrc       = 1'b1; // rs1
             end
 
             default: begin

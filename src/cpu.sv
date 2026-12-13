@@ -2,9 +2,9 @@ module cpu (
     input  logic clk, rstn,
 
     //Test
-    output logic [31:0] w_data_test,
-    output logic [31:0] instruction_test,
-    output logic [5:0] alu_op_test
+    output logic [31:0] tester_1,
+    output logic [31:0] tester_2,
+    output logic [31:0] instruction_test
 );
 
     logic [31:0] instruction;
@@ -15,8 +15,8 @@ module cpu (
         .rstn(rstn),
         .instruction(instruction),
         .pc_out(pc_out),
-        .w_data_test(w_data_test),
-        .alu_op_test(alu_op_test)
+        .tester_1(tester_1),
+        .tester_2(tester_2)
     );
 
     instr_mem instr_mem_inst (
