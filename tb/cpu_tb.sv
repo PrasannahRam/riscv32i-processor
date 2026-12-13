@@ -28,14 +28,11 @@ module cpu_tb;
         @(posedge clk);
         #1 rstn <= 1;
 
-
+        $display("PC  Instruction  TESTER 1  TESTER 2");
         repeat(15) begin
             #3;
-            $display("Instruction: %h", dut.instruction_test);
-            $display("TESTER 1: %h", dut.tester_2);
-            $display("PC: %d", dut.pc_out);
-            $display("TESTER 2: %d", dut.tester_1);
-            $display("***********************************");
+            $display("%d %h %d %d",dut.pc_out, dut.instruction_test, $signed(dut.tester_1),
+            $signed(dut.tester_2));
 
             @(posedge clk);
         end

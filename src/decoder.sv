@@ -9,7 +9,8 @@ module decoder (
     output logic [5:0]  sel_alu_op,
     output logic        mem_to_reg_ctrl,
     output logic        branch,
-    output logic        jump
+    output logic        jump,
+    output logic        branch_taken
 );
 
     logic [6:0] opcode;
@@ -28,6 +29,7 @@ module decoder (
         mem_to_reg_ctrl = 1'b0;
         branch          = 1'b0;
         jump            = 1'b0;
+
 
         case (opcode)
             7'b0110011: begin // R-type ALU
@@ -59,6 +61,15 @@ module decoder (
                 sel_w_data  = 1'b0; // Write PC+4 to rd
                 jump        = 1'b1;
                 pcSrc       = 1'b1; // rs1
+            end
+
+            7'b1100011: begin // Branches
+                branch      = 1'b1;
+                pcSrc       = 1'b0; // rs1
+                sel_alu_a   = 1'b0; // rs1
+                sel_alu_b   = 1'b0; // rs2
+                branch_taken = ~funct3[0];
+                sel_alu_op  = {2'b00, 2'b10, funct3[2:1]};
             end
 
             default: begin

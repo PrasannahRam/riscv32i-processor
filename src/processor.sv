@@ -30,10 +30,12 @@ module processor (
     logic [5:0] sel_alu_op;
     logic branch;
     logic jump;
+    logic branch_taken;
 
     // ALU signals
     logic [31:0] alu_src_a, alu_src_b;
     logic [31:0] alu_result;
+    logic alu_zero;
 
     immgen immgen_inst (
         .instruction(instruction),
@@ -69,7 +71,8 @@ module processor (
         .alu_control(sel_alu_op),
         .a(alu_src_a),
         .b(alu_src_b),
-        .result(alu_result)
+        .result(alu_result),
+        .zero(alu_zero)
     );
 
     decoder decoder (
@@ -82,7 +85,8 @@ module processor (
         .mem_to_reg_ctrl(mem_to_reg_ctrl),
         .sel_alu_op(sel_alu_op),
         .branch(branch),
-        .jump(jump)
+        .jump(jump),
+        .branch_taken(branch_taken)
     );
 
     // ALU SRC 1
@@ -98,12 +102,13 @@ module processor (
     assign w_data = sel_w_data ? mem_to_reg_data : pc_out + 32'd4;
 
     //BRANCH & JUMP
+    assign alu_zero = (alu_result == 32'd0);
     assign pc_in_a = pcSrc ? r_data1: pc_out;
-    assign pc_in_b = ((branch && alu_result[31]) || jump ) ? immediate : 32'd4;
+    assign pc_in_b = ((branch && ~(alu_zero ^ branch_taken)) || jump ) ? immediate : 32'd4;
     assign pc_in = pc_in_a + pc_in_b;
 
     // Test
-    assign tester_1 = w_data; // For testing, output the immediate value
-    assign tester_2[0] = alu_result[31]; // For testing, output the ALU result
+    assign tester_1 = pc_in_a; // For testing, output the immediate value
+    assign tester_2 = (alu_zero ^ branch_taken); // For testing, output the ALU result
 
 endmodule

@@ -2,7 +2,8 @@ module alu(
     input logic signed [31:0] a,
     input logic signed [31:0] b,
     input logic[5:0] alu_control,
-    output logic signed [31:0] result
+    output logic signed [31:0] result,
+    output logic zero
 );
 // 6-bit Internal ALU Control Signals ({2'b00, alu_mod, funct3})
     typedef enum logic [5:0] {
@@ -34,6 +35,7 @@ module alu(
             ALU_PASS_B: result = b;
             default:      result = 32'b0; // Default case
         endcase
+        assign zero = (result == 32'b0);
     end
 
 endmodule
