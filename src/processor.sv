@@ -17,7 +17,6 @@ module processor (
     logic [31:0] w_data;
     logic [31:0] pc_in;
     logic [31:0] mem_to_reg_data;
-    logic [31:0] mem_out;
     logic [31:0] pc_in_a, pc_in_b;
 
     // Control signals
@@ -31,11 +30,16 @@ module processor (
     logic branch;
     logic jump;
     logic branch_taken;
+    logic mem_in, mem_out;
+    logic [2:0] funct3;
 
     // ALU signals
     logic [31:0] alu_src_a, alu_src_b;
     logic [31:0] alu_result;
     logic alu_zero;
+
+    // Memory signals
+    logic [31:0] addr, w_data_mem, r_data_mem;
 
     immgen immgen_inst (
         .instruction(instruction),
@@ -53,12 +57,6 @@ module processor (
         .r_data2(r_data2),
         .w_data(w_data)
     );
-
-    // adder adder_inst (
-    //     .a(pc_out),
-    //     .b(immediate),
-    //     .sum(pc_in)
-    // );
 
     pc pc_inst (
         .pc_in(pc_in),
@@ -86,8 +84,23 @@ module processor (
         .sel_alu_op(sel_alu_op),
         .branch(branch),
         .jump(jump),
-        .branch_taken(branch_taken)
+        .branch_taken(branch_taken),
+        .mem_in(mem_in),
+        .mem_out(mem_out),
+        .funct3(funct3)
     );
+
+    lsu lsu_inst (
+        .clk(clk),
+        .mem_write(mem_in),
+        .mem_read(mem_out),
+        .addr(alu_result),
+        .w_data(w_data_mem),
+        .r_data(r_data_mem),
+        .funct3(funct3)
+    );
+
+    assign w_data_mem = r_data2;
 
     // ALU SRC 1
     assign alu_src_a = sel_alu_a ? pc_out : r_data1;
@@ -96,7 +109,7 @@ module processor (
     assign alu_src_b = sel_alu_b ? immediate : r_data2;
 
     // MEM_TO_REG
-    assign mem_to_reg_data = mem_to_reg_ctrl ? mem_out : alu_result;
+    assign mem_to_reg_data = mem_to_reg_ctrl ? r_data_mem : alu_result;
 
     // W_DATA MUX
     assign w_data = sel_w_data ? mem_to_reg_data : pc_out + 32'd4;
@@ -108,7 +121,7 @@ module processor (
     assign pc_in = pc_in_a + pc_in_b;
 
     // Test
-    assign tester_1 = pc_in_a; // For testing, output the immediate value
-    assign tester_2 = (alu_zero ^ branch_taken); // For testing, output the ALU result
+    assign tester_1 = w_data; // For testing, output the immediate value
+    assign tester_2 = immediate; // For testing, output the ALU result
 
 endmodule

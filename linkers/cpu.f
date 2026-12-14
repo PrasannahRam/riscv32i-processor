@@ -7,3 +7,5 @@ src/pc.sv
 tb/cpu_tb.sv
 src/alu.sv
 src/decoder.sv
+src/memory.sv
+src/lsu.sv

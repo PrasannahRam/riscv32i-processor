@@ -1,16 +1,12 @@
-# RV32I ImmGen Test Program
-
-# I-type
-addi x1, x0, 10
-
-# S-type
-sw   x1, 16(x2)
-
-# B-type
-beq  x1, x2, 8
-
-# U-type
-lui  x3, 0x12345
-
-# J-type
-jal  x4, 16
+addi x1 x0 0x10
+addi x2 x0 0x11
+addi x3 x0 0x12
+addi x4 x0 0x13
+sb   x1 0x100
+sb   x2 0x101
+sh   x3 0x102
+lw   x5 0x100
+lb   x6 0x101
+lh   x7 0x102
+lbu  x8 0x101(x0)
+lhu  x9 0x102(x0)

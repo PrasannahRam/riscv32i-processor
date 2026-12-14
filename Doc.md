@@ -1,6 +1,9 @@
 - choosed active low reset to maintain industry standerd format (i dont have physical fpga so i dont care...)
 
--choosed 1kb instruction memory(for the simplicity- 256 instructions)
+- choosed 1kb instruction memory(for the simplicity- 256 instructions)
+- choosed 4kb data memory
+- memory little-endian
+- using byte addressing
 
 | Done | Instruction | `31:25` | `24:20` | `19:15` | `14:12` | `11:7` | `6:0` (Opcode) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -8,12 +11,12 @@
 | [ ] | **AUIPC** | `imme[31:12]` *(bits 31:12)* | ← | ← | ← | `rd` | `0010111` |
 | [x] | **JAL** | `imme[20\|10:1\|11\|19:12]` *(bits 31:12)* | ← | ← | ← | `rd` | `1101111` |
 | [x] | **JALR** | `imme[11:0]` *(bits 31:20)* | ← | `rs1` | `000` | `rd` | `1100111` |
-| [ ] | **BEQ** | `imme[12\|10:5]` | `rs2` | `rs1` | `000` | `imme[4:1\|11]` | `1100011` |
-| [ ] | **BNE** | `imme[12\|10:5]` | `rs2` | `rs1` | `001` | `imme[4:1\|11]` | `1100011` |
-| [ ] | **BLT** | `imme[12\|10:5]` | `rs2` | `rs1` | `100` | `imme[4:1\|11]` | `1100011` |
-| [ ] | **BGE** | `imme[12\|10:5]` | `rs2` | `rs1` | `101` | `imme[4:1\|11]` | `1100011` |
-| [ ] | **BLTU** | `imme[12\|10:5]` | `rs2` | `rs1` | `110` | `imme[4:1\|11]` | `1100011` |
-| [ ] | **BGEU** | `imme[12\|10:5]` | `rs2` | `rs1` | `111` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BEQ** | `imme[12\|10:5]` | `rs2` | `rs1` | `000` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BNE** | `imme[12\|10:5]` | `rs2` | `rs1` | `001` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BLT** | `imme[12\|10:5]` | `rs2` | `rs1` | `100` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BGE** | `imme[12\|10:5]` | `rs2` | `rs1` | `101` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BLTU** | `imme[12\|10:5]` | `rs2` | `rs1` | `110` | `imme[4:1\|11]` | `1100011` |
+| [x] | **BGEU** | `imme[12\|10:5]` | `rs2` | `rs1` | `111` | `imme[4:1\|11]` | `1100011` |
 | [ ] | **LW** | `imme[11:0]` *(bits 31:20)* | ← | `rs1` | `010` | `rd` | `0000011` |
 | [ ] | **SW** | `imme[11:5]` | `rs2` | `rs1` | `010` | `imme[4:0]` | `0100011` |
 | [x] | **ADDI** | `imme[11:0]` *(bits 31:20)* | ← | `rs1` | `000` | `rd` | `0010011` |
