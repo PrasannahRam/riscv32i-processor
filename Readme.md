@@ -36,6 +36,13 @@ The logical instruction execution sequence consists of the following operations:
 
 These operations are integrated into a single-cycle datapath rather than being implemented as separate pipeline stages.
 
+### Diagram
+
+![CPU Architecture](Documentation/cpu.svg)
+![Processor Architecture](Documentation/processor.svg)
+
+*Note: The diagrams are generated using Graphviz.*
+
 ## Instruction Set Support
 
 The processor targets the RV32I base integer instruction set.
@@ -112,7 +119,7 @@ The processor targets the RV32I base integer instruction set.
 | LUI | Load Upper Immediate |
 | AUIPC | Add Upper Immediate to PC |
 
-*Note: Verify the final implementation status of each instruction against the RTL and testbenches.*
+
 
 ## Repository Structure
 
