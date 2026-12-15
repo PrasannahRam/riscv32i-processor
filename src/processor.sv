@@ -5,6 +5,13 @@ module processor (
     input  logic [31:0] instruction,
     output logic [31:0] pc_out,
 
+    // Data memory interface
+    output mem_in, mem_out,
+    input [31:0] r_data_mem,
+    output [31:0] w_data_mem,
+    output [31:0] mem_addr,
+    output [2:0] funct3,
+
     // Testing ports
     // output logic [31:0] immediate_test
     output logic [31:0] tester_1,
@@ -30,16 +37,12 @@ module processor (
     logic branch;
     logic jump;
     logic branch_taken;
-    logic mem_in, mem_out;
-    logic [2:0] funct3;
 
     // ALU signals
     logic [31:0] alu_src_a, alu_src_b;
     logic [31:0] alu_result;
     logic alu_zero;
 
-    // Memory signals
-    logic [31:0] addr, w_data_mem, r_data_mem;
 
     immgen immgen_inst (
         .instruction(instruction),
@@ -86,21 +89,13 @@ module processor (
         .jump(jump),
         .branch_taken(branch_taken),
         .mem_in(mem_in),
-        .mem_out(mem_out),
-        .funct3(funct3)
+        .mem_out(mem_out)
     );
 
-    lsu lsu_inst (
-        .clk(clk),
-        .mem_write(mem_in),
-        .mem_read(mem_out),
-        .addr(alu_result),
-        .w_data(w_data_mem),
-        .r_data(r_data_mem),
-        .funct3(funct3)
-    );
 
     assign w_data_mem = r_data2;
+    assign mem_addr = alu_result;
+    assign funct3 = instruction[14:12];
 
     // ALU SRC 1
     assign alu_src_a = sel_alu_a ? pc_out : r_data1;

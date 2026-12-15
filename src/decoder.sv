@@ -12,16 +12,15 @@ module decoder (
     output logic        jump,
     output logic        branch_taken,
     output logic        mem_in,
-    output logic        mem_out,
-    output logic [2:0]  funct3
+    output logic        mem_out
 );
 
     logic [6:0] opcode;
+    logic [2:0] funct3;
 
     assign opcode = instruction[6:0];
 
-    assign funct3 = instruction[14:12];     //currently used for lsu only,
-                // can be used for alu operations as well(Find a way to optimize this)
+    assign funct3 = instruction[14:12];
 
     always_comb begin
         // Default values for all outputs (prevents latches)
@@ -114,7 +113,7 @@ module decoder (
             end
 
             default: begin
-                sel_alu_op = 6'b111111; 
+                sel_alu_op = 6'b111111;
             end
         endcase
     end

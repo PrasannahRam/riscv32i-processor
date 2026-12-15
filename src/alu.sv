@@ -35,7 +35,7 @@ module alu(
             ALU_PASS_B: result = b;
             default:      result = 32'b0; // Default case
         endcase
-        assign zero = (result == 32'b0);
+        zero = (result == 32'b0);
     end
 
 endmodule
