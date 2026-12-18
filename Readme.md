@@ -1,268 +1,323 @@
 # RV32I Single-Cycle Processor
 
-A 32-bit RISC-V processor implemented in SystemVerilog, following the RV32I base integer instruction-set architecture.
+A 32-bit RISC-V processor designed and implemented from RTL using **SystemVerilog**.
 
-The project focuses on understanding and implementing the internal organization of a processor, including instruction decoding, register operations, arithmetic and logical execution, control-flow changes, and memory access.
+This project is an exploration of processor microarchitecture through hardware design. Rather than treating a CPU as a black box, I built its internal datapath and control logic as interconnected RTL modules, covering instruction decoding, register operations, arithmetic and logical execution, control flow, and memory access.
 
-The processor is designed as a modular RTL implementation, with individual hardware components integrated to form the complete processor datapath and control logic.
+The processor follows a **single-cycle architecture**, where instruction execution is completed within one clock cycle.
 
-The project also includes a simulation and RTL visualization environment built around Verilator, GTKWave, Yosys, and Graphviz.
+The project also includes a development and verification environment that I independently developed and maintain, using open-source tools for RTL compilation, simulation, waveform analysis, synthesis, and hardware-structure visualization.
 
-## Features
-
-- 32-bit RISC-V RV32I architecture.
-- 32-bit fixed-width instructions.
-- Modular SystemVerilog RTL implementation.
-- Arithmetic and logical operations.
-- Branch and jump operations.
-- Load and store operations.
-- Immediate generation and instruction decoding.
-- Simulation using Verilator.
-- Waveform analysis using GTKWave.
-- RTL visualization using Yosys and Graphviz.
-- Docker-based development environment.
-
-## Architecture Overview
-
-The processor follows a single-cycle execution model, where an instruction completes its execution within one clock cycle.
-
-The logical instruction execution sequence consists of the following operations:
-
-1. **Instruction Fetch** – Retrieves the instruction from instruction memory using the program counter (PC).
-2. **Instruction Decode** – Decodes the instruction and identifies the required operation and operands.
-3. **Execute** – Performs arithmetic, logical, address calculation, or control-flow operations.
-4. **Memory Access** – Performs data-memory operations for load and store instructions.
-5. **Write Back** – Writes the execution result or memory data into the destination register.
-
-These operations are integrated into a single-cycle datapath rather than being implemented as separate pipeline stages.
-
-### Diagram
 ---
-CPU:
+
+## Project Highlights
+
+- **Processor architecture:** Modular 32-bit single-cycle RISC-V processor.
+- **RTL implementation:** SystemVerilog modules for the datapath, control logic, ALU, register file, immediate generation, and memory-related operations.
+- **Instruction decoding:** Implementation of RISC-V instruction formats and control-signal generation.
+- **Control flow:** Conditional branches, jumps, and program-counter updates.
+- **Simulation and debugging:** Verilator-based simulation with GTKWave waveform inspection.
+- **RTL visualization:** Synthesis and structural visualization using Yosys and Graphviz.
+- **Development infrastructure:** A custom Docker-based environment developed and maintained alongside the processor.
+
+## 1. Processor Architecture
+
+The processor implements a single-cycle datapath. Instruction fetch, decode, execution, memory access, and write-back are connected through combinational logic and sequential storage elements.
+
+### Architecture Diagram
+
+![RV32I Processor Architecture](Documentation/architecture/cpu_top_level.svg)
+### Main Hardware Components
+
+| Component | Responsibility |
+|---|---|
+| Program Counter (PC) | Maintains the address of the current instruction and determines the next instruction address. |
+| Instruction Memory | Supplies instructions using the program counter. |
+| Control Unit | Decodes instruction fields and generates the required control signals. |
+| Immediate Generator | Extracts and constructs immediate values from different instruction formats. |
+| Register File | Provides source operands and stores results in the destination register. |
+| Arithmetic Logic Unit (ALU) | Performs arithmetic, logical, comparison, and shift operations. |
+| Data Memory | Provides the memory interface for load and store operations. |
+| Write-back Logic | Selects the result to be written into the destination register. |
+| Next-PC Logic | Selects the next program counter value based on sequential execution or control-flow instructions. |
+
+The modules are integrated through a processor-level datapath, with control signals determining the operation performed by each component.
+
+## 2. Instruction Set Implementation
+
+The processor targets the RISC-V RV32I base integer instruction set.
+
+The following table lists the instructions implemented in the processor.
+
+| Instruction group | Instructions |
+| :--- | :--- |
+| R-Type | ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND |
+| I-Type arithmetic | ADDI, SLTI, SLTIU, XORI, ORI, ANDI |
+| I-Type shifts | SLLI, SRLI, SRAI |
+| Branches | BEQ, BNE, BLT, BGE, BLTU, BGEU |
+| Jumps | JAL, JALR |
+| Upper immediate | LUI, AUIPC |
+| Load instructions | LB, LH, LW, LBU, LHU |
+| Store instructions | SB, SH, SW |
+
+The implementation involves handling different instruction formats, extracting immediate fields, signed and unsigned comparisons, arithmetic shifts, memory access operations, and program-counter redirection.
+
+## 3. Design Considerations
+
+Some of the important implementation decisions made during the design include:
+
+- **Single-cycle execution:** The processor uses a single-cycle datapath rather than a multi-stage pipeline.
+- **32-bit datapath:** The architectural registers and main datapath operate on 32-bit values.
+- **Instruction memory:** 1 KB instruction memory, providing storage for 256 32-bit instructions.
+- **Data memory:** 1 KB data memory.
+- **Memory organization:** Byte-addressable memory with little-endian data representation.
+- **Reset:** Active-low reset interface.
+- **Modular RTL:** Hardware responsibilities are separated into individual modules and integrated at the processor level.
+
+These decisions define the scope and organization of the current implementation.
+
+## 4. Simulation and Verification
+
+A processor design is not complete simply because its RTL compiles. Its behavior needs to be examined through simulation and internal signal analysis.
+
+For this project, I developed a simulation workflow using Verilator and GTKWave.
+
+### Simulation Workflow
+
+1. Write a RISC-V assembly test program.
+2. Convert the assembly program into the hexadecimal instruction format expected by the instruction memory.
+3. Compile the SystemVerilog design and testbench.
+4. Execute the simulation.
+5. Inspect the processor's behavior through simulation outputs and waveforms.
+
+### Internal Observation Points
+
+The processor also exposes two **internal tester outputs** to observe selected intermediate values during execution.
+
+These observation points provide a convenient way to inspect processor behavior without having to navigate the complete waveform every time.
+
+### Waveform Analysis
+
+<!-- ========================================================= -->
+<!-- WAVEFORM ANALYSIS PLACEHOLDER                              -->
+<!-- ========================================================= -->
+<!-- TODO:
+     Add a GTKWave screenshot showing a meaningful instruction
+     execution sequence.
+
+     Recommended signals to include:
+       - clk and reset
+       - pc_out / program counter
+       - instruction
+       - decoded control signals
+       - rs1 and rs2 register values
+       - immediate value
+       - ALU operands and ALU result
+       - memory address and memory data
+       - write-back data
+       - destination register and register write enable
+
+     Prefer a waveform that demonstrates multiple stages of
+     an instruction's execution and makes the data flow visible.
+-->
+<!-- ![Processor Waveform Analysis](Documentation/images/waveform-analysis.png) -->
+
+*Waveform analysis image will be added here.*
+
+## 5. RTL Synthesis and Visualization
+
+During the development of this processor, I initially explored using **Yosys and Graphviz** to generate visual representations of the hardware structure from the SystemVerilog RTL.
+
+However, visualizing the complete processor hierarchy and understanding the connections between its components was challenging with this approach. Therefore, I later used **Intel Quartus Prime Lite** and its built-in **RTL Viewer** to inspect the generated hardware structure.
+
+The RTL Viewer provides a graphical representation of the processor, making it easier to understand how individual modules are interconnected and how the RTL design is organized.
+
+The following views show the generated hardware structure at different levels:
+
+### CPU Architecture
 ![CPU Architecture](Documentation/architecture/cpu_architecture.png)
 
-Processor:
-![Processor Architecture](Documentation/architecture/processor_architecture.png)
+### Processor RTL View
 
-*Generated with Quartus Prime RTL Viewer*
+![Processor RTL View](Documentation/architecture/processor_architecture.png)
 
-## Instruction Set Support
+These visualizations help bridge the gap between the SystemVerilog source code and the resulting hardware structure.
+->
 
-The processor targets the RV32I base integer instruction set.
+## 6. Timing Analysis
 
-### R-Type Instructions
+Static timing analysis was performed using Intel Quartus Prime and TimeQuest on **Cyclone IV EP4CE22F17C6** target device.
 
-| Instruction | Description |
-|---|---|
-| ADD | Addition |
-| SUB | Subtraction |
-| SLL | Shift Left Logical |
-| SLT | Set Less Than (Signed) |
-| SLTU | Set Less Than (Unsigned) |
-| XOR | Bitwise XOR |
-| SRL | Shift Right Logical |
-| SRA | Shift Right Arithmetic |
-| OR | Bitwise OR |
-| AND | Bitwise AND |
+The purpose of this analysis was to evaluate the timing behavior of the synthesized processor, identify register-to-register timing paths, and estimate the maximum operating frequency.
 
-### I-Type Instructions
+### Preliminary Timing Results
 
-| Instruction | Description |
-|---|---|
-| ADDI | Add Immediate |
-| SLTI | Set Less Than Immediate (Signed) |
-| SLTIU | Set Less Than Immediate (Unsigned) |
-| XORI | XOR Immediate |
-| ORI | OR Immediate |
-| ANDI | AND Immediate |
-| SLLI | Shift Left Logical Immediate |
-| SRLI | Shift Right Logical Immediate |
-| SRAI | Shift Right Arithmetic Immediate |
+| Parameter | Result |
+|---|---:|
+| Target clock period | 20 ns |
+| Target clock frequency | 50 MHz |
+| Estimated maximum frequency (Fmax) | 43 MHz |
+| Estimated minimum clock period | Approximately 23.26 ns |
+| Timing status at 50 MHz | Not met |
 
-### Load Instructions
+The initial timing analysis identified a critical path between the program counter and the register file. The reported path passes through instruction-memory logic, register-read logic, ALU-related logic, and write-back logic.
+The timing report identified a critical path containing 30 logic levels. The physical delay analysis showed the following distribution:
 
-| Instruction | Description |
-|---|---|
-| LB | Load Byte (Sign-Extended) |
-| LH | Load Halfword (Sign-Extended) |
-| LW | Load Word |
-| LBU | Load Byte (Zero-Extended) |
-| LHU | Load Halfword (Zero-Extended) |
+| Delay component | Delay (ns) | Contribution |
+|---|---:|---:|
+| Data interconnect (IC) | 17.108 | 74% |
+| Data logic cells | 5.772 | 25% |
+| Clock-to-output (uTco) | 0.199 | 1% |
+| **Total data-path delay** | **23.079** | **100%** |
 
-### Store Instructions
+The results show that interconnect delay contributes significantly more to the critical-path delay than logic-cell delay. This indicates that signal propagation through the connections between hardware elements is a major contributor to the overall timing delay in the current implementation.
 
-| Instruction | Description |
-|---|---|
-| SB | Store Byte |
-| SH | Store Halfword |
-| SW | Store Word |
+The critical path also passes through 30 logic levels, highlighting the depth of the combinational logic between the starting and ending registers.
 
-### Branch Instructions
+These results provide a baseline for further timing investigation and potential optimization.
 
-| Instruction | Description |
-|---|---|
-| BEQ | Branch if Equal |
-| BNE | Branch if Not Equal |
-| BLT | Branch if Less Than (Signed) |
-| BGE | Branch if Greater Than or Equal (Signed) |
-| BLTU | Branch if Less Than (Unsigned) |
-| BGEU | Branch if Greater Than or Equal (Unsigned) |
+<!-- TODO: Add the TimeQuest Fmax Summary and critical-path report screenshots. -->
+<!-- ![TimeQuest Fmax Summary](Documentation/images/fmax-summary.png) -->
+<!-- ![Critical Path Analysis](Documentation/images/critical-path.png) -->
 
-### Jump Instructions
+*Note: These are static timing estimates for the selected FPGA target, not measurements from a physical FPGA board.*
 
-| Instruction | Description |
-|---|---|
-| JAL | Jump and Link |
-| JALR | Jump and Link Register |
+## 7. Development Environment
 
-### Upper Immediate Instructions
+Instead of relying entirely on a heavyweight FPGA development suite for everyday RTL development, I developed a lightweight, Docker-based SystemVerilog environment around open-source tools.
 
-| Instruction | Description |
-|---|---|
-| LUI | Load Upper Immediate |
-| AUIPC | Add Upper Immediate to PC |
-
-
-
-## Repository Structure
-
-```text
-riscv32i-processor/
-│
-├── Documentation/   # Documentation files
-├── linkers/       # Source file lists for compilation
-├── program/       # Processor test programs
-├── src/           # SystemVerilog RTL implementation
-├── tb/            # Testbenches
-│
-├── Doc.md         # Development notes and instruction checklist
-├── Dockerfile     # Development environment configuration
-└── Makefile       # Build and simulation commands
-```
-
-## Development Environment
-
-The project uses a Docker-based development environment to provide a consistent setup for RTL development, simulation, debugging, and visualization.
+The motivation was to reduce the iteration time required for compiling, simulating, debugging, and visualizing relatively small RTL modules.
 
 ### Tools Used
 
 | Tool | Purpose |
 |---|---|
-| SystemVerilog | Hardware description language |
+| SystemVerilog | RTL design and hardware description |
 | Verilator | RTL compilation and simulation |
-| GTKWave | Waveform visualization |
-| Yosys | RTL synthesis and processing |
-| Graphviz | RTL diagram generation |
+| GTKWave | Waveform inspection and debugging |
+| Yosys | RTL synthesis and hardware-structure processing |
+| Slang | SystemVerilog frontend support in the synthesis workflow |
+| Graphviz | Visualization of generated hardware structures |
 | Docker | Reproducible development environment |
+| GNU Make | Build and simulation workflow automation |
 
-## Running the Project
+The Docker environment, its configuration, and the associated build workflow were also developed and maintained as part of this project.
 
-### 1. Build the Docker Image
+**Explore the development environment:** [SystemVerilog Environment](https://github.com/PrasannahRam/systemverilog-environment)
+
+## 8. Repository Structure
+
+```text
+riscv32i-processor-design/
+│
+├── Documentation/     # Processor documentation and diagrams
+│
+├── linkers/           # Source-file lists for RTL compilation
+│
+├── program/           # RISC-V assembly test programs
+│
+├── src/               # Processor SystemVerilog implementation
+│
+├── tb/                # Testbenches
+│
+├── Doc.md             # Development notes and instruction checklist
+│
+├── Dockerfile         # Custom development environment
+│
+└── Makefile           # Build, simulation and visualization commands
+```
+
+## 9. Getting Started
+
+### Prerequisites
+
+- Docker
+- Git
+- GNU Make
+
+The development environment is configured through the included Dockerfile. GNU Make is used to manage the build, simulation, and RTL visualization workflows through the provided Makefile.
+### Clone the Repository
+
+```bash
+git clone https://github.com/PrasannahRam/riscv32i-processor-design.git
+
+cd riscv32i-processor-design
+```
+
+### Build the Development Environment
 
 ```bash
 make build
 ```
 
-### 2. Enter the Development Environment
+### Enter the Environment
 
 ```bash
 make enter
 ```
 
-### 3. Add Your Assembly Program
+### Prepare an Assembly Program
 
 Write your RISC-V assembly program in:
 
-```bash
+```text
 program/program.s
 ```
 
-Convert the assembly program into the HEX format expected by the processor:
+Convert it into the hexadecimal instruction format:
 
 ```bash
 make hex FILE=program
 ```
 
-This generates program/program.hex, which is loaded into the processor's instruction memory during simulation.
+### Run Simulation
 
-### 4. Run Simulation
 ```bash
 make sim FILE=cpu
 ```
 
-### 5. View Waveforms
+### Inspect Waveforms
 
 ```bash
 make wave FILE=cpu
 ```
-This opens GTKWave to visualize the simulation waveforms, allowing you to inspect signal transitions and verify processor behavior for the assembly program.
-### 6. Generate RTL Visualization
+
+### Generate RTL Visualization
 
 ```bash
 make rtl FILE=cpu
 ```
 
-### 7. Run Compilation and Checks
+### Run Compilation and Checks
 
 ```bash
 make comp FILE=cpu
 ```
 
-### 8. Clean Generated Files
+### Clean Generated Files
 
 ```bash
 make clean
 ```
 
-## Debugging and Verification Support
+## 10. Future Work
 
-The processor includes two internal testers that provide direct visibility into selected intermediate values during instruction execution.
+The current implementation provides a foundation for further processor-design exploration.
 
-These testers simplify debugging by allowing intermediate results to be inspected without relying entirely on waveform analysis.
+Potential extensions include:
 
-They complement GTKWave, which is used for detailed signal and timing analysis.
-
-## Design Considerations
-
-The implementation emphasizes modularity and clear separation of hardware responsibilities.
-
-Individual components handle specific operations, while the processor integrates them into a complete datapath and control architecture.
-
-The design also considers:
-
-- Instruction decoding and control-signal generation.
-- Signed and unsigned arithmetic operations.
-- Immediate extraction and sign extension.
-- Sequential and control-flow PC updates.
-- Register-file behavior.
-- Memory access and data selection through the load-store unit.
-
-## Future Improvements
-
-Potential extensions to the project include:
-
-- Expanded instruction-level verification.
-- Automated regression testing.
-- Pipelined processor implementation.
-- Hazard detection and forwarding mechanisms.
-- Performance analysis and synthesis-based evaluation.
-
-
-# Development Environment
-
-Instead of using heavyweight FPGA development suites such as Intel Quartus, I chose a lightweight, open-source toolchain consisting of Verilator, GTKWave, Yosys, and Graphviz.
-
-Since the modules developed in this project are relatively small, this environment provides a faster iteration cycle for compilation, simulation, debugging, and RTL visualization.
-
-The Docker-based SystemVerilog development environment was also independently developed and maintained as part of this project, making the workflow reproducible and easy to set up.
-
-
-## Development Environment: 
-#### Check My [SV Toolkit](https://github.com/PrasannahRam/systemverilog-environment)
-
-## License
-
-See the repository for licensing information.
+- Expanding instruction-level and regression testing.
+- Improving timing performance through critical-path investigation.
+- Developing a pipelined processor architecture.
+- Exploring hazard detection, forwarding, and pipeline control.
+- Evaluating resource utilization and implementation results on physical FPGA hardware.
 
 ---
 
+## Project Scope
+
+This project was developed to gain practical experience in processor architecture, RTL design, hardware integration, simulation, and timing analysis.
+
+The work covers both the processor itself and the supporting development infrastructure used to build and investigate it.
+
+**The goal is not just to implement instructions, but to understand how a processor is constructed from hardware components and how its behavior can be verified and analyzed at the RTL and implementation levels.**
