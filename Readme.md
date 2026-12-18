@@ -37,11 +37,14 @@ The logical instruction execution sequence consists of the following operations:
 These operations are integrated into a single-cycle datapath rather than being implemented as separate pipeline stages.
 
 ### Diagram
+---
+CPU:
+![CPU Architecture](Documentation/architecture/cpu_architecture.png)
 
-![CPU Architecture](Documentation/cpu.svg)
-![Processor Architecture](Documentation/processor.svg)
+Processor:
+![Processor Architecture](Documentation/architecture/processor_architecture.png)
 
-*Note: The diagrams are generated using Graphviz.*
+*Generated with Quartus Prime RTL Viewer*
 
 ## Instruction Set Support
 
@@ -126,6 +129,7 @@ The processor targets the RV32I base integer instruction set.
 ```text
 riscv32i-processor/
 │
+├── Documentation/   # Documentation files
 ├── linkers/       # Source file lists for compilation
 ├── program/       # Processor test programs
 ├── src/           # SystemVerilog RTL implementation
@@ -165,31 +169,46 @@ make build
 make enter
 ```
 
-### 3. Run Simulation
+### 3. Add Your Assembly Program
 
+Write your RISC-V assembly program in:
+
+```bash
+program/program.s
+```
+
+Convert the assembly program into the HEX format expected by the processor:
+
+```bash
+make hex FILE=program
+```
+
+This generates program/program.hex, which is loaded into the processor's instruction memory during simulation.
+
+### 4. Run Simulation
 ```bash
 make sim FILE=cpu
 ```
 
-### 4. View Waveforms
+### 5. View Waveforms
 
 ```bash
 make wave FILE=cpu
 ```
-
-### 5. Generate RTL Visualization
+This opens GTKWave to visualize the simulation waveforms, allowing you to inspect signal transitions and verify processor behavior for the assembly program.
+### 6. Generate RTL Visualization
 
 ```bash
 make rtl FILE=cpu
 ```
 
-### 6. Run Compilation and Checks
+### 7. Run Compilation and Checks
 
 ```bash
 make comp FILE=cpu
 ```
 
-### 7. Clean Generated Files
+### 8. Clean Generated Files
 
 ```bash
 make clean
