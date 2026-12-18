@@ -26,7 +26,11 @@ The processor implements a single-cycle datapath. Instruction fetch, decode, exe
 
 ### Architecture Diagram
 
-![RV32I Processor Architecture](Documentation/architecture/cpu_top_level.svg)
+![RV32I CPU Architecture](Documentation/architecture/cpu_top_level.svg)
+![RV32I Processor Datapath](Documentation/architecture/RV32I%20Single-Cycle%20Processor%20Datapath.png)
+
+*Adapted from an existing RISC-V single-cycle processor architecture diagram. Modified to reflect my processor's design and datapath connections, then some visual alignment and styling refinements made using ChatGPT assistance.*
+
 ### Main Hardware Components
 
 | Component | Responsibility |
@@ -97,32 +101,9 @@ The processor also exposes two **internal tester outputs** to observe selected i
 These observation points provide a convenient way to inspect processor behavior without having to navigate the complete waveform every time.
 
 ### Waveform Analysis
+---
+See the [Waveform Analysis](Documentation/Waveform%20analysis/analyysis.md) document for detailed instruction-level simulation results and waveform screenshots.
 
-<!-- ========================================================= -->
-<!-- WAVEFORM ANALYSIS PLACEHOLDER                              -->
-<!-- ========================================================= -->
-<!-- TODO:
-     Add a GTKWave screenshot showing a meaningful instruction
-     execution sequence.
-
-     Recommended signals to include:
-       - clk and reset
-       - pc_out / program counter
-       - instruction
-       - decoded control signals
-       - rs1 and rs2 register values
-       - immediate value
-       - ALU operands and ALU result
-       - memory address and memory data
-       - write-back data
-       - destination register and register write enable
-
-     Prefer a waveform that demonstrates multiple stages of
-     an instruction's execution and makes the data flow visible.
--->
-<!-- ![Processor Waveform Analysis](Documentation/images/waveform-analysis.png) -->
-
-*Waveform analysis image will be added here.*
 
 ## 5. RTL Synthesis and Visualization
 

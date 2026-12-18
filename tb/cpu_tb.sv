@@ -22,14 +22,14 @@ module cpu_tb;
     initial begin
         $dumpfile("waveform.vcd"); $dumpvars(0, dut);
         // Initialize signals
-        #(CLOCK_PERIOD*2)
+        // #(CLOCK_PERIOD*2)
          @(posedge clk);
         #1 rstn <= 0;
         @(posedge clk);
         #1 rstn <= 1;
 
         $display("PC  Instruction  TESTER 1  TESTER 2");
-        repeat(12) begin
+        repeat(7) begin
             #3;
             $display("%d %h %h %h",dut.pc_out, dut.instruction_test, $signed(dut.tester_1),
             $signed(dut.tester_2));
